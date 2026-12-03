@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة السعرات والماكروز</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f5f6f2;--card:#fff;--ink:#1c2a29;--mute:#5f6f6d;--line:#d9dfdb;--acc:#0f766e;--accfg:#fff;--p:#0f766e;--c:#c58a12;--f:#b4533c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121917;--card:#1b2523;--ink:#e8efed;--mute:#9db0ac;--line:#2f3d3a;--acc:#3fb8aa;--accfg:#08201d;--p:#3fb8aa;--c:#e0a93a;--f:#e0836b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.6}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-weight:600;font-size:.9rem;margin:0 0 4px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.field{margin-bottom:14px}
+input,select{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{margin:0;font-weight:400}
+.seg input{position:absolute;opacity:0;width:0;height:0;min-height:0}
+.seg span{display:block;text-align:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.seg input:checked+span{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
+button{width:100%;font:inherit;font-weight:700;font-size:1rem;min-height:48px;border:0;border-radius:12px;background:var(--acc);color:var(--accfg);cursor:pointer}
+#err{color:var(--f);min-height:1.4em;margin:8px 0 0;font-size:.9rem}
+#out{margin-top:20px;display:none}
+.kcal{text-align:center;padding:8px 0 16px}
+.kcal b{display:block;font-size:2.8rem;line-height:1.1}
+.kcal small{color:var(--mute)}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%}
+.m{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.m span{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.m strong{font-size:1.15rem}
+.note{color:var(--mute);font-size:.8rem;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>حاسبة السعرات والماكروز</h1>
+<p class="sub">احسب احتياجك اليومي من السعرات والبروتين والكارب والدهون.</p>
+<div class="card">
+<div class="field">
+<label>الجنس</label>
+<div class="seg">
+<label><input type="radio" name="sex" value="m" checked><span>ذكر</span></label>
+<label><input type="radio" name="sex" value="f"><span>أنثى</span></label>
+</div>
+</div>
+<div class="row">
+<div><label for="age">العمر (سنة)</label><input id="age" type="number" inputmode="numeric" min="15" max="90"></div>
+<div><label for="h">الطول (سم)</label><input id="h" type="number" inputmode="decimal" min="120" max="230"></div>
+<div><label for="w">الوزن (كجم)</label><input id="w" type="number" inputmode="decimal" min="35" max="250"></div>
+</div>
+<div class="field">
+<label for="act">مستوى النشاط</label>
+<select id="act">
+<option value="1.2">قليل الحركة (عمل مكتبي، بدون تمرين)</option>
+<option value="1.375">خفيف (تمرين 1–3 أيام أسبوعيًا)</option>
+<option value="1.55" selected>متوسط (تمرين 3–5 أيام أسبوعيًا)</option>
+<option value="1.725">عالٍ (تمرين 6–7 أيام أسبوعيًا)</option>
+<option value="1.9">عالٍ جدًا (تمرين شاق أو عمل بدني)</option>
+</select>
+</div>
+<div class="field">
+<label for="goal">الهدف</label>
+<select id="goal">
+<option value="cut">خسارة وزن (عجز 20٪)</option>
+<option value="keep" selected>ثبات الوزن</option>
+<option value="bulk">زيادة وزن / عضل (زيادة 10٪)</option>
+</select>
+</div>
+<button id="go" type="button">احسب</button>
+<p id="err" role="alert"></p>
+</div>
+
+<section id="out" class="card" aria-live="polite">
+<div class="kcal"><small>السعرات اليومية</small><b id="kcal">0</b><small>سعرة حرارية</small></div>
+<div class="bar"><i id="bp"></i><i id="bc"></i><i id="bf"></i></div>
+<div class="m"><span><i class="dot" style="background:var(--p)"></i>بروتين</span><strong id="p">0</strong></div>
+<div class="m"><span><i class="dot" style="background:var(--c)"></i>كارب</span><strong id="c">0</strong></div>
+<div class="m"><span><i class="dot" style="background:var(--f)"></i>دهون</span><strong id="f">0</strong></div>
+<div class="m"><span>معدل الحرق الأساسي</span><strong id="bmr">0</strong></div>
+<p class="note">التقدير يعتمد على معادلة ميفلن–سانت جيور، وهو نقطة بداية: راقب وزنك أسبوعين وعدّل السعرات بمقدار 100–150 حسب النتيجة. للحالات الصحية الخاصة استشر طبيبًا أو أخصائي تغذية.</p>
+</section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+$("go").addEventListener("click",function(){
+var sex=document.querySelector('input[name="sex"]:checked').value;
+var age=+$("age").value,h=+$("h").value,w=+$("w").value;
+var act=+$("act").value,goal=$("goal").value;
+if(!(age>=15&&age<=90&&h>=120&&h<=230&&w>=35&&w<=250)){
+$("err").textContent="أدخل عمرًا بين 15 و90، وطولًا بين 120 و230 سم، ووزنًا بين 35 و250 كجم.";
+$("out").style.display="none";return}
+$("err").textContent="";
+var bmr=10*w+6.25*h-5*age+(sex==="m"?5:-161);
+var tdee=bmr*act;
+var k=goal==="cut"?tdee*0.8:goal==="bulk"?tdee*1.1:tdee;
+var floor=sex==="m"?1500:1200;
+if(k<floor)k=floor;
+k=Math.round(k);
+var p=Math.round(w*(goal==="cut"?2.0:1.8));
+var f=Math.round(k*0.25/9);
+var c=Math.max(0,Math.round((k-p*4-f*9)/4));
+$("kcal").textContent=k.toLocaleString("en-US");
+$("p").textContent=p+" جم";
+$("c").textContent=c+" جم";
+$("f").textContent=f+" جم";
+$("bmr").textContent=Math.round(bmr)+" سعرة";
+var tot=p*4+c*4+f*9;
+$("bp").style.width=(p*4/tot*100)+"%";$("bp").style.background="var(--p)";
+$("bc").style.width=(c*4/tot*100)+"%";$("bc").style.background="var(--c)";
+$("bf").style.width=(f*9/tot*100)+"%";$("bf").style.background="var(--f)";
+$("out").style.display="block";
+$("out").scrollIntoView({behavior:"smooth",block:"start"});
+});
+})();
+</script>
+</body>
+</html>
